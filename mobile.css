@@ -69,6 +69,21 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  /* Unfreeze sticky STT, SKU, and Action columns on mobile so middle content is readable */
+  table th.sticky,
+  table td.sticky {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    z-index: auto !important;
+    box-shadow: none !important;
+  }
+
+  .overflow-x-auto > table {
+    width: max-content;
+    min-width: 100%;
+  }
+
   /* Keep modals comfortably inside mobile viewport */
   .fixed.inset-0 > div {
     max-width: 96vw !important;
