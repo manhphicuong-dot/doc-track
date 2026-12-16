@@ -252,10 +252,20 @@
     });
   }
 
-  global.google = global.google || {};
-  global.google.script = {
-    get run() { return makeRunner(null, null); }
-  };
+  function ensureGoogleScriptShim() {
+    global.google = global.google || {};
+    if (!global.google.script || !global.google.script.run) {
+      global.google.script = {
+        get run() { return makeRunner(null, null); }
+      };
+    }
+  }
+  ensureGoogleScriptShim();
+  const _gisGuard = setInterval(ensureGoogleScriptShim, 100);
+  global.addEventListener('load', function () {
+    ensureGoogleScriptShim();
+    setTimeout(function () { clearInterval(_gisGuard); }, 5000);
+  });
 
   // Compatibility bridge for UI controls in Index.html
   global.vggDesktopBridge = {

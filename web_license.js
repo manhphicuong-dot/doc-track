@@ -284,7 +284,9 @@
   global.DocTrackWebLicense = {
     getLicenseUnlockStatus,
     unlockSystemWithLicense,
+    activateUnlockLicense: unlockSystemWithLicense,
     lockSystemByUser,
+    lockUnlockSystem: lockSystemByUser,
     requireActiveUnlock
   };
 })(window);
