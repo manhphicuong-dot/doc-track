@@ -43,6 +43,22 @@
     overflow-y: visible !important;
   }
 
+  #app main > div {
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  /* Ensure Hỏi Đáp AI left dossier list is always visible and scrollable on mobile */
+  .max-h-\[38vh\] {
+    max-height: 42dvh !important;
+    min-height: 220px !important;
+  }
+  .max-h-\[38vh\] > .overflow-y-auto {
+    max-height: 32dvh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
   /* Prevent iOS Safari zoom on input focus */
   input, select, textarea {
     font-size: 16px !important;
