@@ -1,0 +1,123 @@
+/* Mobile-first responsive enhancements for Doc Track Web (GitHub Pages) */
+@media (max-width: 767px) {
+  html, body {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #app {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+    padding: 8px 10px calc(76px + env(safe-area-inset-bottom)) 10px !important;
+  }
+
+  #app > header {
+    margin-bottom: 10px !important;
+    border-radius: 14px !important;
+  }
+
+  #app > header > div:first-child {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+
+  #app > header h1 {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+  }
+
+  /* Hide desktop top tab bar on mobile; replaced by fixed bottom nav */
+  #app > header > nav {
+    display: none !important;
+  }
+
+  /* Un-trap nested scroll containers on mobile for smooth native page scroll */
+  #app main,
+  #app .app-scroll {
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+
+  /* Prevent iOS Safari zoom on input focus */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+
+  /* Smooth horizontal swipe for wide data tables */
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Keep modals comfortably inside mobile viewport */
+  .fixed.inset-0 > div {
+    max-width: 96vw !important;
+    max-height: 92dvh !important;
+  }
+
+  /* Compact toast on mobile */
+  .vgg-toast-pro {
+    min-width: 240px !important;
+    max-width: 92vw !important;
+  }
+}
+
+/* Fixed Mobile Bottom Navigation Bar */
+.dt-mobile-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid #e2e8f0;
+  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.dt-mobile-nav-scroll {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 4px;
+  gap: 2px;
+}
+
+.dt-mobile-nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.dt-mobile-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #64748b;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  flex: 1 0 auto;
+}
+
+.dt-mobile-nav-btn i {
+  font-size: 15px;
+  margin-bottom: 2px;
+}
+
+.dt-mobile-nav-btn.active {
+  color: #ea580c;
+  background: #fff7ed;
+  font-weight: 700;
+}
