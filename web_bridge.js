@@ -310,4 +310,103 @@
     },
     callRpc: (method, args) => dispatchRpc(method, args)
   };
+
+  // ==================== MOBILE PRINT / PDF PREVIEW WITH BACK BUTTON ====================
+  (function setupMobilePrintPreview() {
+    const origOpen = global.open ? global.open.bind(global) : null;
+    if (!origOpen) return;
+
+    function isMobileOrStandalone() {
+      const isNarrow = global.innerWidth && global.innerWidth < 768;
+      const isStandalone = (global.matchMedia && global.matchMedia('(display-mode: standalone)').matches) || global.navigator.standalone === true;
+      return isNarrow || isStandalone;
+    }
+
+    function closePreviewOverlay() {
+      const ov = document.getElementById('dt-mobile-preview-overlay');
+      if (ov) ov.remove();
+    }
+
+    global.addEventListener('popstate', function () {
+      const ov = document.getElementById('dt-mobile-preview-overlay');
+      if (ov) ov.remove();
+    });
+
+    function showPreviewOverlay(htmlContent) {
+      closePreviewOverlay();
+      const overlay = document.createElement('div');
+      overlay.id = 'dt-mobile-preview-overlay';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f8fafc;display:flex;flex-direction:column;';
+
+      const inner = document.createElement('div');
+      inner.id = 'dt-mobile-preview-inner';
+      inner.style.cssText = 'display:flex;flex-direction:column;width:100%;height:100%;';
+
+      const toolbar = document.createElement('div');
+      toolbar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;padding-top:max(10px, env(safe-area-inset-top));background:#ffffff;border-bottom:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(15,23,42,0.06);flex-shrink:0;';
+
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.innerHTML = '<i class="fa-solid fa-arrow-left" style="margin-right:6px;"></i>Quay lại';
+      backBtn.style.cssText = 'padding:8px 14px;border-radius:10px;background:#0f172a;color:#fff;font-weight:700;font-size:13px;border:none;cursor:pointer;';
+      backBtn.onclick = function () {
+        closePreviewOverlay();
+      };
+
+      const printBtn = document.createElement('button');
+      printBtn.type = 'button';
+      printBtn.innerHTML = '<i class="fa-solid fa-print" style="margin-right:6px;"></i>In / Lưu PDF';
+      printBtn.style.cssText = 'padding:8px 14px;border-radius:10px;background:#ea580c;color:#fff;font-weight:700;font-size:13px;border:none;cursor:pointer;';
+
+      toolbar.appendChild(backBtn);
+      toolbar.appendChild(printBtn);
+
+      const frameWrap = document.createElement('div');
+      frameWrap.style.cssText = 'flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#e2e8f0;padding:8px;';
+
+      const iframe = document.createElement('iframe');
+      iframe.style.cssText = 'width:100%;height:100%;min-height:75vh;border:0;background:#ffffff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.08);';
+
+      frameWrap.appendChild(iframe);
+      inner.appendChild(toolbar);
+      inner.appendChild(frameWrap);
+      overlay.appendChild(inner);
+      document.body.appendChild(overlay);
+
+      try {
+        history.pushState({ dtPreview: true }, '');
+      } catch (_e) {}
+
+      const idoc = iframe.contentWindow.document;
+      idoc.open();
+      idoc.write(htmlContent);
+      idoc.close();
+
+      printBtn.onclick = function () {
+        try {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        } catch (_e) {
+          global.print();
+        }
+      };
+    }
+
+    global.open = function (url, target, features) {
+      if ((!url || url === '') && isMobileOrStandalone()) {
+        let buffer = '';
+        return {
+          document: {
+            open: function () { buffer = ''; },
+            write: function (chunk) { buffer += String(chunk || ''); },
+            close: function () { showPreviewOverlay(buffer); }
+          },
+          focus: function () {},
+          print: function () {},
+          close: closePreviewOverlay
+        };
+      }
+      return origOpen(url, target, features);
+    };
+  })();
 })(window);

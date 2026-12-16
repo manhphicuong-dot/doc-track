@@ -84,10 +84,47 @@
     min-width: 100%;
   }
 
-  /* Keep modals comfortably inside mobile viewport */
-  .fixed.inset-0 > div {
+  /* Keep modals comfortably inside mobile viewport and scrollable */
+  .fixed.inset-0 {
+    padding: 8px !important;
+  }
+
+  .fixed.inset-0 > div:not(#dt-mobile-preview-inner) {
+    width: 100% !important;
     max-width: 96vw !important;
     max-height: 92dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Fix SweetAlert2 popups overflowing on mobile */
+  .swal2-container {
+    padding: 8px !important;
+  }
+
+  .swal2-popup.swal2-modal {
+    width: 95vw !important;
+    max-width: 95vw !important;
+    max-height: 90dvh !important;
+    padding: 14px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .swal2-html-container {
+    max-height: 60dvh !important;
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+    margin: 8px 0 !important;
+    padding: 0 2px !important;
+    text-align: left;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .swal2-actions {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
   }
 
   /* Compact toast on mobile */

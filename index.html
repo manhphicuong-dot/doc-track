@@ -17,7 +17,7 @@
     <script src="./web_license.js"></script>
     <base target="_top">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Doc Track Cloud 3.3.25</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -1898,10 +1898,6 @@
                                                 công chứng từ người mượn</p>
                                         </div>
                                     </div>
-                                    <button @click="fetchBorrowLogs"
-                                        class="h-9 px-3.5 flex items-center gap-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold text-xs transition-all border border-slate-200 shadow-xs">
-                                        <i class="fa-solid fa-rotate-right text-slate-500"></i> Làm Mới
-                                    </button>
                                 </div>
 
                                 <!-- Empty state -->
@@ -2024,19 +2020,6 @@
                                         </div>
                                     </div>
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <button v-if="isSystemUnlocked" @click="openSignatureAuditModal"
-                                            class="h-9 px-3.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition-all border border-indigo-200 flex items-center gap-1.5 shadow-xs cursor-pointer"
-                                            title="Kiểm tra chữ ký đủ hay thiếu hàng loạt cho các file đã lưu">
-                                            <i class="fa-solid fa-file-signature text-indigo-600"></i> Kiểm Tra Chữ Ký
-                                        </button>
-                                        <button @click="fetchDocuments"
-                                            class="h-9 px-3.5 rounded-lg bg-gray-50 hover:bg-gray-100 text-gray-700 font-semibold text-xs transition-all border border-gray-200 flex items-center gap-1.5 shadow-xs"
-                                            title="Tải lại dữ liệu">
-                                            <i class="fa-solid fa-rotate-right text-gray-500"
-                                                :class="{'animate-spin text-orange-500': isBackgroundLoadingDocs}"></i>
-                                            {{
-                                            isBackgroundLoadingDocs ? 'Đang tải...' : 'Làm Mới' }}
-                                        </button>
                                         <button v-if="isSystemUnlocked"
                                             @click="activeTab = 'nhap'; nhapSubTab = 'tiepnhan'; if (isDocumentSaved) resetForm()"
                                             class="h-9 px-4 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs transition-all shadow-md shadow-orange-500/20 flex items-center gap-2">
@@ -2350,11 +2333,6 @@
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-2">
-                                        <button @click="fetchHandoverLogs"
-                                            class="h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition-all border border-slate-200 flex items-center gap-1.5 shadow-xs"
-                                            title="Tải lại dữ liệu">
-                                            <i class="fa-solid fa-rotate-right text-slate-500"></i> Làm Mới
-                                        </button>
                                         <button @click="activeTab = 'nhap'; nhapSubTab = 'chuyengiao'"
                                             class="h-9 px-4 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs transition-all shadow-sm shadow-orange-500/20 flex items-center gap-2">
                                             <i class="fa-solid fa-plus"></i> Tạo Đợt Bàn Giao
@@ -2607,11 +2585,6 @@
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-2">
-                                        <button @click="fetchBorrowLogs"
-                                            class="h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-semibold text-xs shadow-xs transition-all flex items-center gap-1.5"
-                                            title="Tải lại dữ liệu">
-                                            <i class="fa-solid fa-rotate-right text-slate-500"></i> Làm Mới
-                                        </button>
                                         <button
                                             @click="activeTab = 'nhap'; nhapSubTab = 'chuyengiao'; cgForm.phuongThuc = 'Mượn - Trả'"
                                             class="h-9 px-4 sm:px-5 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs shadow-sm shadow-orange-500/20 transition-all flex items-center gap-2">
@@ -4084,10 +4057,6 @@
                                             thực tế của hồ sơ bản gốc và bản công chứng</p>
                                     </div>
                                 </div>
-                                <button @click="fetchSettingsData"
-                                    class="h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-semibold text-xs shadow-xs transition-all flex items-center gap-1.5 self-start sm:self-auto">
-                                    <i class="fa-solid fa-rotate-right text-slate-500"></i> Làm Mới
-                                </button>
                             </div>
 
                             <!-- Form Thêm Mới Vị Trí -->
@@ -4218,10 +4187,6 @@
                                     tiếp nhận và giữ tài liệu trong hệ thống</p>
                             </div>
                         </div>
-                        <button @click="fetchSettingsData"
-                            class="h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-semibold text-xs shadow-xs transition-all flex items-center gap-1.5">
-                            <i class="fa-solid fa-rotate-right text-slate-500"></i> Làm Mới
-                        </button>
                     </div>
 
                     <div class="flex-1 min-h-0 overflow-y-auto app-scroll p-6">
@@ -4401,10 +4366,6 @@
                             </button>
                             <input ref="workflowJsonFileInput" type="file" accept=".json,application/json"
                                 class="hidden" @change="importWorkflowTemplatesJson">
-                            <button @click="fetchWorkflowTemplates"
-                                class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-semibold text-xs transition-all flex items-center gap-1.5 cursor-pointer">
-                                <i class="fa-solid fa-rotate-right text-slate-500"></i> Làm Mới
-                            </button>
                         </div>
                     </div>
 
