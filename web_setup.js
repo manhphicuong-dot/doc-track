@@ -204,14 +204,20 @@
   };
   window.openVggCloudModal = window.openDesktopSetupModal;
 
-  window.addEventListener('DOMContentLoaded', async () => {
+  function initWebSetup() {
     injectModal();
-    const cfg = window.DocTrackWebConfig.load();
-    const signedIn = window.DocTrackWebAuth.isSignedIn();
+    const cfg = window.DocTrackWebConfig ? window.DocTrackWebConfig.load() : {};
+    const signedIn = window.DocTrackWebAuth ? window.DocTrackWebAuth.isSignedIn() : false;
     if (!cfg.googleClientId || !cfg.spreadsheetId || !signedIn) {
       setTimeout(() => {
         window.openDesktopSetupModal();
       }, 450);
     }
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initWebSetup);
+  } else {
+    initWebSetup();
+  }
 })();
