@@ -221,9 +221,45 @@
     return { success: String(password || '') === String(expected) };
   }
 
+  const ATTACHMENT_HEADERS = ['ID', 'SKU', 'Tên File', 'Link File', 'Loại File', 'Thời Gian'];
+
+  async function getAttachmentsMap() {
+    const map = new Map();
+    try {
+      const aMeta = await S().ensureSheet('Attachments', ATTACHMENT_HEADERS);
+      const rows = await S().getSheetValues(aMeta.title);
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const id = String(r[0] || '').trim();
+        const sku = String(r[1] || '').trim();
+        const name = String(r[2] || '').trim();
+        const url = String(r[3] || '').trim();
+        const mimeType = String(r[4] || '').trim();
+        const uploadedAt = String(r[5] || '').trim();
+        if (!sku || !url) continue;
+        const key = sku.toLowerCase();
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push({ id, name, url, mimeType, uploadedAt });
+      }
+    } catch (_e) {}
+    return map;
+  }
+
+  async function getOrCreateTrashDriveFolderId() {
+    const rootId = await getOrCreateRootDriveFolderId();
+    const q = `'${rootId}' in parents and name = 'Thùng Rác' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+    const listRes = await S().driveListFiles(q, 'files(id, name)');
+    if (listRes.files && listRes.files.length > 0) return listRes.files[0].id;
+    const created = await S().driveCreateFolder('Thùng Rác', rootId);
+    return created.id;
+  }
+
   async function getDocuments() {
     const docMeta = await S().ensureSheet('Documents', DOC_HEADERS);
-    const data = await S().getSheetValues(docMeta.title);
+    const [data, attMap] = await Promise.all([
+      S().getSheetValues(docMeta.title),
+      getAttachmentsMap()
+    ]);
     const docs = [];
     for (let i = 1; i < data.length; i++) {
       const r = data[i];
@@ -262,10 +298,66 @@
         parentSku: r[21] ? String(r[21]).trim() : '',
         hasAiJson: !!rawJson,
         giaTriTaiChinh,
-        soBanPhoto: Number(r[23]) || 0
+        soBanPhoto: Number(r[23]) || 0,
+        attachments: attMap.get(String(r[0] || '').trim().toLowerCase()) || []
       });
     }
     return docs.reverse();
+  }
+
+  async function addDocumentAttachment(payload) {
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const sku = String(p.sku || '').trim();
+    if (!sku) throw new Error('Thiếu mã SKU.');
+    const fileName = String(p.fileName || 'file_dinh_kem').trim();
+    const mimeType = String(p.mimeType || 'application/octet-stream').trim();
+    const fileData = String(p.fileData || '').trim();
+    if (!fileData) throw new Error('Không có dữ liệu file đính kèm.');
+
+    const folderId = await getOrCreateDriveFolderId(p.folderCode || '');
+    const uploaded = await S().uploadBase64ToDrive(fileData, fileName, mimeType, folderId);
+
+    const id = `ATT-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const uploadedAt = new Date().toISOString();
+    const aMeta = await S().ensureSheet('Attachments', ATTACHMENT_HEADERS);
+    await S().appendSheetRow(aMeta.title, [id, sku, fileName, uploaded.url, mimeType, uploadedAt]);
+
+    const attMap = await getAttachmentsMap();
+    return {
+      success: true,
+      attachment: { id, name: fileName, url: uploaded.url, mimeType, uploadedAt },
+      attachments: attMap.get(sku.toLowerCase()) || []
+    };
+  }
+
+  async function deleteDocumentAttachment(payload) {
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const sku = String(p.sku || '').trim();
+    const attachmentId = String(p.attachmentId || '').trim();
+    const aMeta = await S().ensureSheet('Attachments', ATTACHMENT_HEADERS);
+    const rows = await S().getSheetValues(aMeta.title);
+    for (let i = rows.length - 1; i >= 1; i--) {
+      const rowId = String(rows[i][0] || '').trim();
+      const rowSku = String(rows[i][1] || '').trim();
+      if ((attachmentId && rowId === attachmentId) || (!attachmentId && rowSku.toLowerCase() === sku.toLowerCase())) {
+        const fileId = extractDriveFileId(rows[i][3]);
+        if (fileId) {
+          try {
+            const trashId = await getOrCreateTrashDriveFolderId();
+            const meta = await S().driveGetFile(fileId, 'parents');
+            const qs = `addParents=${encodeURIComponent(trashId)}&removeParents=${encodeURIComponent((meta.parents || []).join(','))}`;
+            await S().driveUpdateFile(fileId, {}, qs);
+          } catch (_e) {}
+        }
+        await S().deleteSheetRow(aMeta.sheetId, i + 1);
+        if (attachmentId) break;
+      }
+    }
+    const attMap = await getAttachmentsMap();
+    return {
+      success: true,
+      attachments: sku ? (attMap.get(sku.toLowerCase()) || []) : []
+    };
   }
 
   async function addDocument(docData) {
@@ -1001,6 +1093,8 @@
     updateDocument,
     deleteDocument,
     moveDocument,
+    addDocumentAttachment,
+    deleteDocumentAttachment,
     getFolders,
     addFolder,
     renameFolder,

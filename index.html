@@ -18,7 +18,7 @@
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Doc Track Cloud 3.3.25</title>
+    <title>Doc Track Cloud 3.3.33</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Vue 3 CDN (Cloudflare cdnjs tốc độ cao, ổn định tại VN) -->
@@ -469,9 +469,9 @@
                                         class="whitespace-nowrap">trong giây lát.</span></p>
                             </div>
 
-                            <div class="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/80 shadow-xs">
+                            <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-xs">
                                 <div
-                                    class="flex flex-col md:flex-row md:items-center justify-between mb-6 pb-4 border-b border-slate-100 gap-3">
+                                    class="flex flex-col md:flex-row md:items-center justify-between mb-2.5 pb-2.5 border-b border-slate-100 gap-3">
                                     <div class="flex items-center gap-3">
                                         <div
                                             class="w-10 h-10 rounded-lg bg-slate-900 text-white flex items-center justify-center text-base shadow-sm shrink-0">
@@ -485,123 +485,6 @@
                                         </div>
                                     </div>
                                     <div class="flex flex-wrap items-center justify-end gap-2.5">
-
-                                        <!-- === Liên Kết Tài Liệu (compact inline) === -->
-                                        <div class="relative flex items-center">
-                                            <div @click="toggleParentDropdown"
-                                                class="h-9 px-3 rounded-lg bg-orange-50 border border-orange-200 hover:border-orange-400 flex items-center gap-2 cursor-pointer text-xs min-w-[200px] max-w-[350px] transition-all shadow-xs">
-                                                <i :class="formDoc.parentSku ? 'fa-solid fa-file-contract text-orange-500' : 'fa-regular fa-file-lines text-slate-400'"
-                                                    class="shrink-0 text-xs"></i>
-                                                <span class="truncate font-medium flex-1"
-                                                    :class="formDoc.parentSku ? 'text-slate-800 font-bold' : 'text-slate-500'">{{
-                                                    selectedParentDoc ? `[${selectedParentDoc.sku}]
-                                                    ${selectedParentDoc.fileName
-                                                    || selectedParentDoc.tenCongVan}` : '📄 HỒ SƠ CHÍNH' }}</span>
-                                                <button v-if="formDoc.parentSku" @click.stop="selectParentSku('')"
-                                                    type="button"
-                                                    class="w-5 h-5 flex items-center justify-center rounded-full hover:bg-rose-100 text-slate-400 hover:text-rose-600 transition-colors text-xs shrink-0"
-                                                    title="Hủy liên kết">
-                                                    <i class="fa-solid fa-xmark"></i>
-                                                </button>
-                                                <i
-                                                    class="fa-solid fa-chevron-down text-slate-400 text-[10px] shrink-0"></i>
-                                            </div>
-                                            <!-- Backdrop -->
-                                            <div v-if="isParentDropdownOpen" @click="isParentDropdownOpen = false"
-                                                class="fixed inset-0 z-40"></div>
-                                            <!-- Dropdown Popover -->
-                                            <div v-show="isParentDropdownOpen"
-                                                class="absolute right-0 top-full mt-1.5 w-[420px] bg-white border border-orange-200 rounded-xl shadow-2xl z-50 flex flex-col overflow-hidden">
-                                                <!-- Khung Tìm Kiếm -->
-                                                <div
-                                                    class="p-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
-                                                    <div class="relative flex-1">
-                                                        <i
-                                                            class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                                        <input ref="parentSearchInputRef" v-model="parentSearchQuery"
-                                                            type="text"
-                                                            placeholder="🔍 Tìm theo SKU, tên file, số HĐ, đối tác..."
-                                                            @click.stop
-                                                            class="w-full h-8 pl-8 pr-7 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 text-slate-800">
-                                                        <button v-if="parentSearchQuery"
-                                                            @click.stop="parentSearchQuery = ''"
-                                                            class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
-                                                            <i class="fa-solid fa-circle-xmark"></i>
-                                                        </button>
-                                                    </div>
-                                                    <span
-                                                        class="text-[11px] text-slate-400 shrink-0 font-medium font-mono">{{
-                                                        filteredParentCandidates.length }} file</span>
-                                                </div>
-                                                <!-- Danh sách -->
-                                                <div class="max-h-64 overflow-y-auto p-1.5 space-y-1 text-xs">
-                                                    <!-- Mục hồ sơ chưa liên kết -->
-                                                    <div @click="selectParentSku('')"
-                                                        class="p-2 rounded-lg cursor-pointer transition-colors flex items-center justify-between"
-                                                        :class="!formDoc.parentSku ? 'bg-orange-50 text-orange-800 font-bold border border-orange-200' : 'hover:bg-slate-50 text-slate-700'">
-                                                        <div class="flex items-center gap-2">
-                                                            <i class="fa-regular fa-file-lines text-slate-400"></i>
-                                                            <span>📄 Hồ sơ chưa liên kết</span>
-                                                        </div>
-                                                        <i v-if="!formDoc.parentSku"
-                                                            class="fa-solid fa-check text-orange-600"></i>
-                                                    </div>
-                                                    <!-- Các file hợp đồng trong hệ thống -->
-                                                    <div v-for="pDoc in filteredParentCandidates"
-                                                        :key="'p-doc-'+pDoc.sku" @click="selectParentSku(pDoc.sku)"
-                                                        class="p-2.5 rounded-lg cursor-pointer transition-colors border"
-                                                        :class="formDoc.parentSku === pDoc.sku ? 'bg-orange-50 text-orange-900 border-orange-200 font-semibold shadow-2xs' : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-100'">
-                                                        <div class="flex items-center justify-between gap-2 mb-1">
-                                                            <div class="flex items-center gap-1.5 flex-wrap">
-                                                                <span
-                                                                    class="font-mono font-bold px-1.5 py-0.2 rounded text-[11px] bg-slate-100 text-slate-800 border border-slate-200">{{
-                                                                    pDoc.sku }}</span>
-                                                                <span v-if="pDoc.soCongVan"
-                                                                    class="text-orange-600 font-bold text-[11px]">#{{
-                                                                    pDoc.soCongVan }}</span>
-                                                                <span v-if="pDoc.parentSku"
-                                                                    class="text-[10px] text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded font-medium border border-blue-200">↳
-                                                                    Thuộc: {{ pDoc.parentSku }}</span>
-                                                                <span v-else
-                                                                    class="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded font-medium border border-emerald-200">HĐ
-                                                                    Gốc</span>
-                                                                <span v-if="hasChildDocuments(pDoc.sku)"
-                                                                    class="text-[10px] text-amber-800 bg-amber-50 px-1 py-0.2 rounded font-medium border border-amber-200">({{
-                                                                    getChildDocuments(pDoc.sku).length }} con)</span>
-                                                            </div>
-                                                            <span class="text-[10px] text-slate-400 shrink-0">{{
-                                                                pDoc.ngayBanHanh || pDoc.ngayTiepNhan }}</span>
-                                                        </div>
-                                                        <div class="text-[12px] text-slate-800 line-clamp-1 font-medium"
-                                                            :title="pDoc.tenCongVan">{{ pDoc.tenCongVan }}</div>
-                                                        <div
-                                                            class="flex items-center justify-between gap-2 mt-1 pt-1 border-t border-slate-100 text-[10px]">
-                                                            <span class="text-slate-500 truncate"
-                                                                :title="pDoc.fileName || 'Chưa có file đính kèm'">
-                                                                <i
-                                                                    class="fa-solid fa-paperclip text-slate-400 mr-0.5"></i>
-                                                                <b>File:</b> {{ pDoc.fileName || 'Không có file tải lên'
-                                                                }}
-                                                            </span>
-                                                            <a v-if="pDoc.fileUrl" :href="pDoc.fileUrl" target="_blank"
-                                                                @click.stop
-                                                                class="text-orange-600 hover:text-orange-700 font-bold hover:underline shrink-0 flex items-center gap-0.5"
-                                                                title="Xem file gốc trước khi liên kết">
-                                                                <i
-                                                                    class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                                                                Mở xem
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                    <div v-if="filteredParentCandidates.length === 0"
-                                                        class="p-4 text-center text-slate-400 text-xs">
-                                                        Không tìm thấy file nào khớp với từ khóa "{{ parentSearchQuery
-                                                        }}"
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <!-- === /Liên Kết Tài Liệu === -->
 
                                         <!-- Chuyển đổi phương thức đính kèm: Tải File / Link Google Drive -->
                                         <div class="inline-flex p-0.5 bg-slate-100 rounded-lg border border-slate-200">
@@ -666,12 +549,135 @@
                                                 :class="loadingAI ? 'fa-solid fa-spinner fa-spin' : (isAIExtracted ? 'fa-solid fa-check' : 'fa-solid fa-wand-magic-sparkles')"></i>
                                             <span>{{ getAiExtractBtnLabel() }}</span>
                                         </button>
+                                        <button v-if="!isDocumentSaved" type="button" @click="triggerExtraAttachmentsPick"
+                                            class="h-9 text-xs font-bold px-3 rounded-lg bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-orange-700 border border-slate-200 hover:border-orange-300 transition-all flex items-center gap-1.5 cursor-pointer"
+                                            title="Thêm nhiều file đi kèm (PDF phụ, file CAD .dwg/.dxf, Word, Excel...)">
+                                            <i class="fa-solid fa-paperclip text-orange-500"></i>
+                                            <span>+ File Đi Kèm</span>
+                                            <span v-if="extraAttachments.length > 0"
+                                                class="px-1.5 py-0.2 rounded-full bg-orange-500 text-white text-[10px] font-bold">{{ extraAttachments.length }}</span>
+                                        </button>
+                                        <input ref="extraAttachmentsInput" type="file" multiple class="hidden"
+                                            @change="handleExtraAttachmentsSelect">
+                                    </div>
+                                </div>
+
+                                <!-- Danh sách File Đi Kèm bổ sung (PDF phụ, CAD, Word, Excel...) -->
+                                <div v-if="!isDocumentSaved && extraAttachments.length > 0"
+                                    class="mb-3 p-2.5 rounded-xl bg-orange-50/70 border border-orange-200/80 flex flex-wrap items-center gap-2 text-xs">
+                                    <span class="font-bold text-orange-800 flex items-center gap-1.5 shrink-0">
+                                        <i class="fa-solid fa-paperclip text-orange-500"></i>
+                                        File đi kèm ({{ extraAttachments.length }}):
+                                    </span>
+                                    <div v-for="(ef, eIdx) in extraAttachments" :key="'extra-att-'+eIdx"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-orange-200 text-slate-700 font-semibold shadow-2xs max-w-[260px]">
+                                        <i class="fa-regular fa-file text-orange-500 shrink-0"></i>
+                                        <span class="truncate" :title="ef.name">{{ ef.name }}</span>
+                                        <button type="button" @click="removeExtraAttachment(eIdx)"
+                                            class="text-slate-400 hover:text-rose-600 cursor-pointer shrink-0" title="Bỏ file này">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- === Thanh Liên Kết Hồ Sơ (đặt phía trên Modals AI Ngoài) === -->
+                                <div class="mb-2 py-1.5 px-3 rounded-xl bg-orange-50/70 border border-orange-200/90 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 text-xs relative">
+                                    <span class="font-bold text-orange-800 flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                                        <i class="fa-solid fa-link text-orange-500"></i>
+                                        <span>Hồ Sơ Liên Kết:</span>
+                                    </span>
+                                    <div class="relative flex-1 min-w-0">
+                                        <div @click="toggleParentDropdown"
+                                            class="w-full h-8 px-3 rounded-lg bg-white border border-orange-200 hover:border-orange-400 flex items-center gap-2 cursor-pointer text-xs transition-all shadow-xs">
+                                            <i :class="formDoc.parentSku ? 'fa-solid fa-file-contract text-orange-500' : 'fa-regular fa-file-lines text-slate-400'"
+                                                class="shrink-0 text-xs"></i>
+                                            <span class="truncate font-medium flex-1"
+                                                :class="formDoc.parentSku ? 'text-slate-800 font-bold' : 'text-slate-500'">{{
+                                                selectedParentDoc ? `[${selectedParentDoc.sku}] ${selectedParentDoc.fileName || selectedParentDoc.tenCongVan}` : '📄 HỒ SƠ CHÍNH (Bấm để chọn liên kết vào hồ sơ có sẵn...)' }}</span>
+                                            <button v-if="formDoc.parentSku" @click.stop="selectParentSku('')"
+                                                type="button"
+                                                class="w-5 h-5 flex items-center justify-center rounded-full hover:bg-rose-100 text-slate-400 hover:text-rose-600 transition-colors text-xs shrink-0"
+                                                title="Hủy liên kết">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                            <i class="fa-solid fa-chevron-down text-slate-400 text-[10px] shrink-0"></i>
+                                        </div>
+                                        <!-- Backdrop -->
+                                        <div v-if="isParentDropdownOpen" @click="isParentDropdownOpen = false"
+                                            class="fixed inset-0 z-40"></div>
+                                        <!-- Dropdown Popover -->
+                                        <div v-show="isParentDropdownOpen"
+                                            class="absolute left-0 top-full mt-1.5 w-full max-w-2xl bg-white border border-orange-200 rounded-xl shadow-2xl z-50 flex flex-col overflow-hidden">
+                                            <!-- Khung Tìm Kiếm -->
+                                            <div class="p-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
+                                                <div class="relative flex-1">
+                                                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                                    <input ref="parentSearchInputRef" v-model="parentSearchQuery"
+                                                        type="text"
+                                                        placeholder="🔍 Tìm theo SKU, tên file, số HĐ, đối tác..."
+                                                        @click.stop
+                                                        class="w-full h-8 pl-8 pr-7 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 text-slate-800">
+                                                    <button v-if="parentSearchQuery"
+                                                        @click.stop="parentSearchQuery = ''"
+                                                        class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                                                        <i class="fa-solid fa-circle-xmark"></i>
+                                                    </button>
+                                                </div>
+                                                <span class="text-[11px] text-slate-400 shrink-0 font-medium font-mono">{{
+                                                    filteredParentCandidates.length }} file</span>
+                                            </div>
+                                            <!-- Danh sách -->
+                                            <div class="max-h-64 overflow-y-auto p-1.5 space-y-1 text-xs">
+                                                <!-- Mục hồ sơ chưa liên kết -->
+                                                <div @click="selectParentSku('')"
+                                                    class="p-2 rounded-lg cursor-pointer transition-colors flex items-center justify-between"
+                                                    :class="!formDoc.parentSku ? 'bg-orange-50 text-orange-800 font-bold border border-orange-200' : 'hover:bg-slate-50 text-slate-700'">
+                                                    <div class="flex items-center gap-2">
+                                                        <i class="fa-regular fa-file-lines text-slate-400"></i>
+                                                        <span>📄 Hồ sơ chưa liên kết</span>
+                                                    </div>
+                                                    <i v-if="!formDoc.parentSku" class="fa-solid fa-check text-orange-600"></i>
+                                                </div>
+                                                <!-- Các file hợp đồng trong hệ thống -->
+                                                <div v-for="pDoc in filteredParentCandidates"
+                                                    :key="'p-doc-'+pDoc.sku" @click="selectParentSku(pDoc.sku)"
+                                                    class="p-2.5 rounded-lg cursor-pointer transition-colors border"
+                                                    :class="formDoc.parentSku === pDoc.sku ? 'bg-orange-50 text-orange-900 border-orange-200 font-semibold shadow-2xs' : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-100'">
+                                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                                            <span class="font-mono font-bold px-1.5 py-0.2 rounded text-[11px] bg-slate-100 text-slate-800 border border-slate-200">{{ pDoc.sku }}</span>
+                                                            <span v-if="pDoc.soCongVan" class="text-orange-600 font-bold text-[11px]">#{{ pDoc.soCongVan }}</span>
+                                                            <span v-if="pDoc.parentSku" class="text-[10px] text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded font-medium border border-blue-200">↳ Thuộc: {{ pDoc.parentSku }}</span>
+                                                            <span v-else class="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded font-medium border border-emerald-200">HĐ Gốc</span>
+                                                            <span v-if="hasChildDocuments(pDoc.sku)" class="text-[10px] text-amber-800 bg-amber-50 px-1 py-0.2 rounded font-medium border border-amber-200">({{ getChildDocuments(pDoc.sku).length }} con)</span>
+                                                        </div>
+                                                        <span class="text-[10px] text-slate-400 shrink-0">{{ formatDateDisplay(pDoc.ngayBanHanh || pDoc.ngayTiepNhan) }}</span>
+                                                    </div>
+                                                    <div class="text-[12px] text-slate-800 line-clamp-1 font-medium" :title="pDoc.tenCongVan">{{ pDoc.tenCongVan }}</div>
+                                                    <div class="flex items-center justify-between gap-2 mt-1 pt-1 border-t border-slate-100 text-[10px]">
+                                                        <span class="text-slate-500 truncate" :title="pDoc.fileName || 'Chưa có file đính kèm'">
+                                                            <i class="fa-solid fa-paperclip text-slate-400 mr-0.5"></i>
+                                                            <b>File:</b> {{ pDoc.fileName || 'Không có file tải lên' }}
+                                                        </span>
+                                                        <a v-if="pDoc.fileUrl" :href="pDoc.fileUrl" target="_blank"
+                                                            @click.stop
+                                                            class="text-orange-600 hover:text-orange-700 font-bold hover:underline shrink-0 flex items-center gap-0.5"
+                                                            title="Xem file gốc trước khi liên kết">
+                                                            <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i> Mở xem
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                <div v-if="filteredParentCandidates.length === 0" class="p-4 text-center text-slate-400 text-xs">
+                                                    Không tìm thấy file nào khớp với từ khóa "{{ parentSearchQuery }}"
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
                                 <!-- Thanh công cụ AI Ngoài (Dành cho file nặng: Copy Prompt & Dán JSON) -->
                                 <div v-if="!isDocumentSaved"
-                                    class="mb-4 p-2.5 sm:px-3.5 rounded-xl bg-slate-50/90 border border-slate-200/90 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 text-xs">
+                                    class="mb-3 py-1.5 px-3 rounded-xl bg-slate-50/90 border border-slate-200/90 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 text-xs">
                                     <span
                                         class="font-bold text-slate-700 flex items-center gap-1.5 whitespace-nowrap shrink-0">
                                         <i class="fa-solid fa-file-zipper text-orange-500"></i>
@@ -2284,6 +2290,13 @@
                                                         <i
                                                             class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
                                                     </a>
+                                                    <button v-if="doc.attachments && doc.attachments.length > 0"
+                                                        @click.stop="openDocDetailsModal(doc)"
+                                                        class="h-7 px-1.5 rounded-lg flex items-center justify-center gap-1 bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200 text-[10px] font-bold transition-colors cursor-pointer"
+                                                        :title="doc.attachments.length + ' file đi kèm (PDF, CAD...) — Bấm để xem'">
+                                                        <i class="fa-solid fa-paperclip text-[10px]"></i>
+                                                        <span>+{{ doc.attachments.length }}</span>
+                                                    </button>
                                                     <button v-if="isSystemUnlocked" @click.stop="deleteDocumentUI(doc)"
                                                         class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
                                                         title="Xóa tài liệu">
@@ -5779,32 +5792,73 @@
                         </div>
                     </div>
 
-                    <!-- File đính kèm Google Drive (Nếu có) -->
-                    <div class="flex flex-col" v-if="docDetailsModal.doc.fileUrl || docDetailsModal.doc.fileName">
-                        <label class="text-slate-500 text-[11px] font-bold uppercase tracking-wider mb-1.5">Tệp Đính Kèm
-                            (Google Drive)</label>
-                        <div
+                    <!-- File đính kèm chính & File đi kèm (PDF phụ, CAD .dwg/.dxf, Excel...) -->
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="text-slate-500 text-[11px] font-bold uppercase tracking-wider">Tệp Đính Kèm &amp; File Đi Kèm (PDF, CAD, Word, Excel...)</label>
+                            <button v-if="isSystemUnlocked" type="button" @click="triggerModalAttachmentUpload"
+                                class="h-7 px-2.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer shadow-xs">
+                                <i class="fa-solid fa-plus text-[10px]"></i> Tải File Đi Kèm
+                            </button>
+                            <input ref="modalAttachmentInput" type="file" multiple class="hidden"
+                                @change="handleModalAttachmentsUpload">
+                        </div>
+
+                        <div v-if="docDetailsModal.doc.fileUrl || docDetailsModal.doc.fileName"
                             class="flex items-center justify-between p-2.5 rounded-xl bg-orange-50/50 border border-orange-200/70">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <div
                                     class="w-8 h-8 rounded-lg bg-orange-500 text-white flex items-center justify-center shrink-0 text-sm">
-                                    <i class="fa-solid fa-paperclip"></i>
+                                    <i class="fa-solid fa-file-lines"></i>
                                 </div>
                                 <div class="min-w-0">
                                     <p class="text-xs font-bold text-slate-800 truncate">{{ docDetailsModal.doc.fileName
                                         || docDetailsModal.doc.tenCongVan }}</p>
-                                    <p class="text-[10px] text-slate-400" v-if="docDetailsModal.doc.thoiGianTao">Tải
+                                    <p class="text-[10px] text-slate-400" v-if="docDetailsModal.doc.thoiGianTao">File chính • Tải
                                         lên: {{ docDetailsModal.doc.thoiGianTao }}</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <a v-if="docDetailsModal.doc.fileUrl" :href="docDetailsModal.doc.fileUrl"
-                                    target="_blank"
-                                    class="h-8 px-3 rounded-lg bg-white hover:bg-orange-100 border border-orange-200 text-orange-700 text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs">
+                                <button v-if="docDetailsModal.doc.fileUrl" type="button"
+                                    @click="openDocumentFile(docDetailsModal.doc)"
+                                    class="h-8 px-3 rounded-lg bg-white hover:bg-orange-100 border border-orange-200 text-orange-700 text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer">
                                     <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
                                     <span>Mở File</span>
-                                </a>
+                                </button>
                             </div>
+                        </div>
+
+                        <div v-if="docDetailsModal.doc.attachments && docDetailsModal.doc.attachments.length > 0"
+                            class="space-y-1.5">
+                            <div v-for="(att, aIdx) in docDetailsModal.doc.attachments" :key="'mod-att-'+(att.id || aIdx)"
+                                class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/90">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <div class="w-7 h-7 rounded-lg bg-slate-800 text-white flex items-center justify-center shrink-0 text-xs">
+                                        <i class="fa-solid fa-paperclip text-orange-400"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-slate-800 truncate" :title="att.name">{{ att.name }}</p>
+                                        <p class="text-[10px] text-slate-400">File đi kèm #{{ aIdx + 1 }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button"
+                                        @click="openDocumentFile({ fileUrl: att.url, fileName: att.name })"
+                                        class="h-7 px-2.5 rounded-lg bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-slate-700 hover:text-orange-700 text-[11px] font-bold flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Mở / Tải
+                                    </button>
+                                    <button v-if="isSystemUnlocked" type="button"
+                                        @click="deleteModalAttachment(att)"
+                                        class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-slate-400 hover:text-rose-600 flex items-center justify-center cursor-pointer"
+                                        title="Xóa file đi kèm">
+                                        <i class="fa-solid fa-trash text-[10px]"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-else-if="!docDetailsModal.doc.fileUrl && !docDetailsModal.doc.fileName"
+                            class="p-3 rounded-xl border border-dashed border-slate-200 text-center text-xs text-slate-400">
+                            Chưa có file đính kèm (có thể bấm <b>Tải File Đi Kèm</b> để bổ sung PDF, CAD .dwg/.dxf, Excel...).
                         </div>
                     </div>
 
@@ -11136,6 +11190,7 @@ th { background: #f2f2f2; font-weight: bold; text-align: center; }
                         formDoc.value.offlineLoc = '';
                         formDoc.value.kyXacNhan = '';
                         formDoc.value.googleDriveUrl = '';
+                        extraAttachments.value = [];
                         formDoc.value.parentSku = '';
                         pendingLargeFile.value = null;
                         if (!keepFolder) {
@@ -11208,6 +11263,106 @@ th { background: #f2f2f2; font-weight: bold; text-align: center; }
                         reader.readAsDataURL(file);
                     };
 
+                    const extraAttachments = ref([]);
+                    const extraAttachmentsInput = ref(null);
+                    const modalAttachmentInput = ref(null);
+
+                    const triggerExtraAttachmentsPick = () => {
+                        if (extraAttachmentsInput.value) {
+                            extraAttachmentsInput.value.value = '';
+                            extraAttachmentsInput.value.click();
+                        }
+                    };
+
+                    const handleExtraAttachmentsSelect = (event) => {
+                        const files = Array.from((event && event.target && event.target.files) || []);
+                        if (files.length === 0) return;
+                        for (const f of files) {
+                            if (f.size > 40 * 1024 * 1024) {
+                                showAlert(`File "${f.name}" vượt quá 40MB.`, 'File Quá Lớn', 'warning');
+                                continue;
+                            }
+                            extraAttachments.value.push(f);
+                        }
+                        if (event && event.target) event.target.value = '';
+                    };
+
+                    const removeExtraAttachment = (idx) => {
+                        extraAttachments.value.splice(idx, 1);
+                    };
+
+                    const triggerModalAttachmentUpload = () => {
+                        if (modalAttachmentInput.value) {
+                            modalAttachmentInput.value.value = '';
+                            modalAttachmentInput.value.click();
+                        }
+                    };
+
+                    const handleModalAttachmentsUpload = async (event) => {
+                        const files = Array.from((event && event.target && event.target.files) || []);
+                        const mDoc = docDetailsModal.value && docDetailsModal.value.doc;
+                        if (files.length === 0 || !mDoc || !mDoc.sku) return;
+                        const toB64 = (blob) => new Promise((resolve, reject) => {
+                            const r = new FileReader();
+                            r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+                            r.onerror = reject;
+                            r.readAsDataURL(blob);
+                        });
+                        loading.value = true;
+                        loadingMessage.value = `Đang tải ${files.length} file đi kèm...`;
+                        try {
+                            let latestList = mDoc.attachments || [];
+                            for (const f of files) {
+                                if (f.size > 40 * 1024 * 1024) {
+                                    showAlert(`File "${f.name}" vượt quá 40MB.`, 'File Quá Lớn', 'warning');
+                                    continue;
+                                }
+                                const b64 = await toB64(f);
+                                const res = await callAppScript('addDocumentAttachment', {
+                                    sku: mDoc.sku,
+                                    folderCode: mDoc.folderCode || '',
+                                    fileData: b64,
+                                    fileName: f.name,
+                                    mimeType: f.type || 'application/octet-stream'
+                                });
+                                if (res && Array.isArray(res.attachments)) latestList = res.attachments;
+                            }
+                            mDoc.attachments = latestList;
+                            const target = (documents.value || []).find(d => String(d.sku || '').trim() === String(mDoc.sku || '').trim());
+                            if (target) target.attachments = [...latestList];
+                            showToast(`Đã tải lên ${files.length} file đi kèm!`);
+                        } catch (e) {
+                            showAlert('Lỗi tải file đi kèm: ' + (e.message || e), 'Lỗi', 'error');
+                        } finally {
+                            loading.value = false;
+                            if (event && event.target) event.target.value = '';
+                        }
+                    };
+
+                    const deleteModalAttachment = async (att) => {
+                        const mDoc = docDetailsModal.value && docDetailsModal.value.doc;
+                        if (!mDoc || !mDoc.sku || !att) return;
+                        const ok = await showConfirm(`Bạn có chắc muốn xóa file đi kèm <b>"${att.name}"</b>? (File sẽ được chuyển vào Thùng Rác)`, 'Xóa File Đi Kèm', true);
+                        if (!ok) return;
+                        loading.value = true;
+                        loadingMessage.value = 'Đang xóa file đi kèm...';
+                        try {
+                            const res = await callAppScript('deleteDocumentAttachment', {
+                                sku: mDoc.sku,
+                                attachmentId: att.id || ''
+                            });
+                            const updatedList = (res && Array.isArray(res.attachments)) ? res.attachments : (mDoc.attachments || []).filter(a => a.id !== att.id);
+                            mDoc.attachments = updatedList;
+                            const target = (documents.value || []).find(d => String(d.sku || '').trim() === String(mDoc.sku || '').trim());
+                            if (target) target.attachments = [...updatedList];
+                            showToast('Đã chuyển file đi kèm vào Thùng Rác!');
+                        } catch (e) {
+                            showAlert('Lỗi xóa file đi kèm: ' + (e.message || e), 'Lỗi', 'error');
+                        } finally {
+                            loading.value = false;
+                        }
+                    };
+
                     const removeAttachedFile = () => {
                         formDoc.value.fileName = '';
                         formDoc.value.fileData = null;
@@ -11259,7 +11414,7 @@ th { background: #f2f2f2; font-weight: bold; text-align: center; }
                         const fileNameHint = formDoc.value.fileName ? ` (Tên file: "${formDoc.value.fileName}")` : '';
                         const promptText = [
                             `Bạn là trợ lý AI chuyên gia quản lý văn thư và hợp đồng doanh nghiệp của Công ty Cổ phần Việt Nam Graphene Global (VGG).`,
-                            `Hãy đọc kỹ toàn bộ tài liệu đính kèm${fileNameHint} và trích xuất các trường thông tin theo chuẩn JSON.`,
+                            `Hãy đọc kỹ TẤT CẢ các tài liệu / file PDF đính kèm${fileNameHint}. Nếu có NHIỀU file PDF được gửi cùng lúc, hãy coi toàn bộ các file đó là MỘT bộ hồ sơ duy nhất và TỔNG HỢP đầy đủ thông tin từ mọi file vào CHUNG 1 ĐỐI TƯỢNG JSON DUY NHẤT (không tách thành nhiều khối JSON hoặc mảng JSON).`,
                             ``,
                             `DANH MỤC CÁC HỢP ĐỒNG / HỒ SƠ CHÍNH ĐANG CÓ TRONG HỆ THỐNG:`,
                             candidateSummary ? candidateSummary : `(Chưa có danh mục)`,
@@ -11288,15 +11443,16 @@ th { background: #f2f2f2; font-weight: bold; text-align: center; }
                             `- giaTriTaiChinh: Ghi rõ tổng giá trị hợp đồng / giá trị báo giá / giá trị phụ lục / số tiền tạm ứng, thanh toán, quyết toán, thuế VAT (nếu có).`,
                             `- bangHangMucKhoiLuongDonGia: ĐẶC BIỆT QUAN TRỌNG — trích xuất ĐẦY ĐỦ TỪNG DÒNG bảng báo giá, bảng khối lượng, phụ lục giá: chính xác Tên mặt hàng / Tên mặt bằng / Hạng mục công việc, quy cách, đơn vị tính, số lượng/khối lượng, ĐƠN GIÁ, thành tiền (không gộp hay bỏ sót).`,
                             `- coQuanBanHanh: Cơ quan/Tổ chức ban hành. LƯU Ý VỚI HỢP ĐỒNG: Cơ quan ban hành là công ty/tổ chức BÁN sản phẩm/dịch vụ cho VGG. Chỉ để là VGG nếu VGG là bên bán/cung cấp.`,
-                            `- ngayBanHanh: Ngày ký/ban hành trên văn bản (định dạng yyyy-mm-dd). Nếu không có để "".`,
+                            `- ngayBanHanh: Ngày ký/ban hành trên văn bản (định dạng dd/mm/yyyy). Nếu không có để "".`,
                             `- capBaoMat: Mặc định "Thường" (hoặc "Mật", "Tối mật" nếu có ghi chú).`,
                             `- tinhTrangChuKy: Kiểm tra kỹ phần chữ ký, họ tên người ký và con dấu (chữ ký tay, chữ ký số hoặc mộc đỏ) ở cuối văn bản. Xác định văn bản cần bao nhiêu bên/người ký (vd: Hợp đồng/Phụ lục/Biên bản 2 bên cần cả Bên A và Bên B; Công văn/Quyết định cần người có thẩm quyền...). Trả về 1 câu ngắn gọn plain text (không dùng **):`,
                             `  + Nếu đã đủ tất cả chữ ký cần thiết: bắt đầu bằng "Đã đủ chữ ký" (vd: "Đã đủ chữ ký (Bên A và Bên B đã ký)").`,
                             `  + Nếu còn thiếu hoặc chưa ký: bắt đầu bằng "Chưa đủ chữ ký" và nêu rõ thiếu bên/người nào (vd: "Chưa đủ chữ ký (Thiếu chữ ký Bên B)" hoặc "Chưa đủ chữ ký (Chưa có chữ ký các bên)").`,
                             ``,
                             `YÊU CẦU ĐẦU RA BẮT BUỘC:`,
-                            `- TUYỆT ĐỐI KHÔNG TÓM TẮT, KHÔNG RÚT GỌN, KHÔNG DÙNG DẤU "..." ĐỂ LƯỢC BỚT VÀ KHÔNG NGẮT NỬA CHỪNG: Phải trích xuất ĐẦY ĐỦ 100% tất cả các dòng, mã hàng hóa, hạng mục từ đầu đến cuối tài liệu.`,
-                            `- CHỈ trả về DUY NHẤT một khối JSON hợp lệ hoàn chỉnh (không giải thích thêm trước hoặc sau JSON), đúng cấu trúc sau:`,
+                            `- NẾU ĐỌC NHIỀU FILE PDF CÙNG LÚC: BẮT BUỘC tổng hợp toàn bộ nội dung, bảng hạng mục/đơn giá, mốc thời gian, giá trị tài chính và chữ ký của tất cả các file vào CHUNG 1 đối tượng JSON {...} duy nhất. TUYỆT ĐỐI KHÔNG trả về mảng [...] và KHÔNG tách mỗi file một JSON riêng.`,
+                            `- TUYỆT ĐỐI KHÔNG TÓM TẮT, KHÔNG RÚT GỌN, KHÔNG DÙNG DẤU "..." ĐỂ LƯỢC BỚT VÀ KHÔNG NGẮT NỬA CHỪNG: Phải trích xuất ĐẦY ĐỦ 100% tất cả các dòng, mã hàng hóa, hạng mục từ đầu đến cuối tất cả các tài liệu.`,
+                            `- CHỈ trả về DUY NHẤT một khối JSON {...} hợp lệ hoàn chỉnh (không giải thích thêm trước hoặc sau JSON), đúng cấu trúc sau:`,
                             `{`,
                             `  "loaiCongVan": "",`,
                             `  "soCongVan": "",`,
@@ -11791,13 +11947,29 @@ th { background: #f2f2f2; font-weight: bold; text-align: center; }
 
                             const skuToSave = skuPreview.value;
                             const res = await callAppScript('addDocument', payload);
+                            const finalSku = (res && res.sku) ? res.sku : skuToSave;
+
+                            if (extraAttachments.value.length > 0) {
+                                loadingMessage.value = `Đang tải ${extraAttachments.value.length} file đi kèm...`;
+                                for (const ef of extraAttachments.value) {
+                                    const b64 = await readBlobAsBase64(ef);
+                                    await callAppScript('addDocumentAttachment', {
+                                        sku: finalSku,
+                                        folderCode: targetFolder,
+                                        fileData: b64,
+                                        fileName: ef.name,
+                                        mimeType: ef.type || 'application/octet-stream'
+                                    });
+                                }
+                                extraAttachments.value = [];
+                            }
 
                             if (pendingLargeFile.value) {
                                 formDoc.value.googleDriveUrl = payload.googleDriveUrl;
                                 pendingLargeFile.value = null;
                             }
 
-                            savedDocSku.value = (res && res.sku) ? res.sku : skuToSave;
+                            savedDocSku.value = finalSku;
                             lastSavedDocStr.value = JSON.stringify(formDoc.value);
                             isDocumentSaved.value = true;
                             loading.value = false;
@@ -14226,7 +14398,7 @@ th { background: #f2f2f2; font-weight: bold; text-align: center; }
                         isFolderSelectOpen, isMoveFolderSelectOpen, isOfflineLocSelectOpen, isNguoiGiaoOpen, isNguoiNhanOpen, getFolderName, selectFolderItem, selectOfflineLocItem, selectMoveFolderItem,
                         isFolderPickerModalOpen, folderPickerSearch, tempSelectedFolderCode, openFolderPickerModal, closeFolderPickerModal, confirmFolderPickerSelection, selectFolderInPicker, folderPickerFilteredList,
                         getFolderPaddingStyle, getFolderFileMarginStyle, getMoveFolderPaddingStyle, getFolderPickerMarginStyle,
-                        handleFileUpload, removeAttachedFile, triggerAI, printPDF, resetForm, submitDocument, addFolderUI, fetchFolders, fetchDocuments, isBackgroundLoadingDocs, fetchHandoverLogs, formatDateDisplay, getTodayDDMMYYYY, toDateDDMMYYYY, toDateISO, onDateTextInput,
+                        handleFileUpload, removeAttachedFile, extraAttachments, extraAttachmentsInput, modalAttachmentInput, triggerExtraAttachmentsPick, handleExtraAttachmentsSelect, removeExtraAttachment, triggerModalAttachmentUpload, handleModalAttachmentsUpload, deleteModalAttachment, triggerAI, printPDF, resetForm, submitDocument, addFolderUI, fetchFolders, fetchDocuments, isBackgroundLoadingDocs, fetchHandoverLogs, formatDateDisplay, getTodayDDMMYYYY, toDateDDMMYYYY, toDateISO, onDateTextInput,
                         toggleFolder, expandAllFolders, collapseAllFolders, getAllDescendantFolderCodes, renameFolderUI, deleteFolderUI, deleteDocumentUI, getDocumentsForFolder, getDocumentsForFolderRecursive, openDocumentFile, copyToClipboard,
                         openMoveDocumentModal, openMoveFolderModal, confirmMove, uploadToFolder,
                         saveSettingsData, fetchSettingsData,

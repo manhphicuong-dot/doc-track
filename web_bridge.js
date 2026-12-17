@@ -282,7 +282,7 @@
         hasGoogleToken: signedIn,
         configured: !!(cfg.googleClientId && cfg.spreadsheetId && signedIn),
         localDataDir: '',
-        appVersion: '3.3.25-web'
+        appVersion: '3.3.33-web'
       };
     },
     saveConfig: async (patch) => {
