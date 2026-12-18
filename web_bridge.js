@@ -8,7 +8,7 @@
   function extractSpreadsheetId(input) {
     const s = String(input || '').trim();
     if (!s) return '';
-    const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+    const m = s.match(/\/d\/([a-zA-Z0-9-_]+)/);
     if (m) return m[1];
     return s;
   }

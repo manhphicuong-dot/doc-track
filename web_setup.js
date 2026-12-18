@@ -26,8 +26,7 @@
           <div class="flex items-center gap-2.5">
             <i class="fas fa-cloud text-lg"></i>
             <div>
-              <h3 class="font-bold text-base leading-tight">Cấu Hình Web GitHub (Cloud)</h3>
-              <p class="text-[11px] text-orange-100">Kết nối Google Sheet & Drive trực tiếp trên điện thoại</p>
+              <h3 class="font-bold text-base leading-tight">Cấu Hình Cloud</h3>
             </div>
           </div>
           <button id="web-setup-close" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white">
@@ -36,16 +35,14 @@
         </div>
 
         <div class="p-4 sm:p-5 space-y-4 text-sm text-slate-700">
-          <div id="web-setup-status-box" class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1">
-            <div class="font-bold text-slate-800">Trạng thái kết nối: <span id="ws-conn-badge" class="text-amber-600">Đang kiểm tra...</span></div>
-            <div class="text-slate-500">Origin hiện tại: <code id="ws-origin-text" class="bg-slate-200 px-1.5 py-0.5 rounded text-[11px]"></code></div>
+          <div id="web-setup-status-box" class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs">
+            <div class="font-bold text-slate-800">Trạng thái kết nối: <span id="ws-conn-badge" class="text-emerald-600 font-bold">Online</span></div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">1. Google OAuth Client ID (Web Application)</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">1. Google OAuth Client ID (Web Application) <span id="ws-client-badge" class="text-emerald-600 font-semibold"></span></label>
             <input id="ws-client-id" type="text" placeholder="xxxxxx-yyyyyy.apps.googleusercontent.com"
               class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none text-xs font-mono">
-            <p class="text-[11px] text-slate-500 mt-1">Tạo tại Google Cloud Console (Loại: Web application) và thêm Origin ở trên vào Authorized JavaScript origins.</p>
           </div>
 
           <div>
@@ -167,7 +164,18 @@
     if (originEl) originEl.textContent = window.location.origin;
 
     const clientInput = document.getElementById('ws-client-id');
-    if (clientInput && cfg.googleClientId) clientInput.value = cfg.googleClientId;
+    if (clientInput) {
+      clientInput.value = '';
+      clientInput.placeholder = cfg.googleClientId
+        ? 'Đã lưu (bỏ trống để giữ nguyên, hoặc dán ID mới để đổi)'
+        : 'xxxxxx-yyyyyy.apps.googleusercontent.com';
+    }
+    const clientBadge = document.getElementById('ws-client-badge');
+    if (clientBadge) clientBadge.textContent = cfg.googleClientId ? '✔ Đã lưu' : '(Chưa nhập)';
+    const sheetEl = document.getElementById('ws-sheet-id');
+    if (sheetEl) sheetEl.value = '';
+    const geminiEl = document.getElementById('ws-gemini-keys');
+    if (geminiEl) geminiEl.value = '';
 
     const sheetBadge = document.getElementById('ws-sheet-badge');
     if (sheetBadge) sheetBadge.textContent = cfg.spreadsheetId ? '✔ Đã lưu' : '(Chưa nhập)';
@@ -177,18 +185,19 @@
     if (geminiBadge) geminiBadge.textContent = keyCount > 0 ? `✔ Đã lưu ${keyCount} key` : '';
 
     const connBadge = document.getElementById('ws-conn-badge');
+    const loginBtn = document.getElementById('ws-login-btn');
     const logoutBtn = document.getElementById('ws-logout-btn');
     if (connBadge) {
       if (cfg.googleClientId && cfg.spreadsheetId && signedIn) {
-        connBadge.textContent = 'Đã kết nối Google Cloud';
+        connBadge.textContent = 'Online';
         connBadge.className = 'text-emerald-600 font-bold';
-      } else if (!cfg.googleClientId || !cfg.spreadsheetId) {
-        connBadge.textContent = 'Chưa đủ Client ID / Sheet ID';
-        connBadge.className = 'text-amber-600 font-bold';
       } else {
-        connBadge.textContent = 'Chưa đăng nhập Google';
-        connBadge.className = 'text-rose-600 font-bold';
+        connBadge.textContent = 'Chưa kết nối';
+        connBadge.className = 'text-amber-600 font-bold';
       }
+    }
+    if (loginBtn) {
+      loginBtn.classList.toggle('hidden', !!signedIn);
     }
     if (logoutBtn) {
       logoutBtn.classList.toggle('hidden', !signedIn);
