@@ -37,7 +37,9 @@
     if (typeof next.geminiApiKeys === 'string') {
       next.geminiApiKeys = next.geminiApiKeys.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch (_e) {}
     return next;
   }
 
@@ -175,7 +177,7 @@
 
   async function refreshToken() {
     clearToken();
-    return await requestToken('');
+    throw new Error('Phiên đăng nhập Google đã hết hạn. Vui lòng bấm nút CLOUD → Đăng Nhập Google để kết nối lại rồi thử lại.');
   }
 
   global.DocTrackWebAuth = {

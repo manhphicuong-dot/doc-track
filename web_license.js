@@ -222,27 +222,35 @@
       return { success: false, code: check.code, message: check.message };
     }
 
-    const meta = await S().ensureSheet(LICENSE_SECURITY_SHEET_NAME, LICENSE_SECURITY_HEADERS);
-    const rows = await S().getSheetValues(meta.title);
-    for (let i = 1; i < rows.length; i++) {
-      const rowId = String(rows[i][0] || '').trim();
-      const rowKey = String(rows[i][1] || '').trim().toUpperCase();
-      if (rowKey && rowKey === check.licenseKey) {
-        return { success: false, code: 'KEY_USED', message: 'License KEY này đã được sử dụng trước đó. Vui lòng dùng KEY mới.' };
+    try {
+      const meta = await S().ensureSheet(LICENSE_SECURITY_SHEET_NAME, LICENSE_SECURITY_HEADERS);
+      const rows = await S().getSheetValues(meta.title);
+      for (let i = 1; i < rows.length; i++) {
+        const rowId = String(rows[i][0] || '').trim();
+        const rowKey = String(rows[i][1] || '').trim().toUpperCase();
+        if (rowKey && rowKey === check.licenseKey) {
+          return { success: false, code: 'KEY_USED', message: 'License KEY này đã được sử dụng trước đó. Vui lòng dùng KEY mới.' };
+        }
+        if (rowId && rowId === check.userId) {
+          return { success: false, code: 'ID_USED', message: 'User ID này đã được sử dụng trước đó. Mỗi ID chỉ được kích hoạt 1 lần duy nhất.' };
+        }
       }
-      if (rowId && rowId === check.userId) {
-        return { success: false, code: 'ID_USED', message: 'User ID này đã được sử dụng trước đó. Mỗi ID chỉ được kích hoạt 1 lần duy nhất.' };
-      }
-    }
 
-    await S().appendSheetRow(meta.title, [
-      check.userId,
-      check.licenseKey,
-      check.activatedAt,
-      check.expiryDisplay,
-      'ACTIVE',
-      'Kích hoạt mở khóa hệ thống V2 (Web Mobile)'
-    ]);
+      await S().appendSheetRow(meta.title, [
+        check.userId,
+        check.licenseKey,
+        check.activatedAt,
+        check.expiryDisplay,
+        'ACTIVE',
+        'Kích hoạt mở khóa hệ thống V2 (Web Mobile)'
+      ]);
+    } catch (sheetErr) {
+      return {
+        success: false,
+        code: 'SHEET_ERROR',
+        message: 'Không ghi được vào sheet BaoMat: ' + (sheetErr && sheetErr.message ? sheetErr.message : 'Vui lòng bấm nút CLOUD → Đăng Nhập Google trước khi kích hoạt.')
+      };
+    }
 
     C().save({
       unlockLicense: {
