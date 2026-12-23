@@ -1081,6 +1081,74 @@
     return await getWorkflowTemplates();
   }
 
+  const MINDMAP_HEADERS = ['ID', 'Tiêu Đề', 'Bố Cục', 'Dữ Liệu JSON', 'Nguồn / Ghi Chú', 'Cập Nhật'];
+
+  async function getMindMaps() {
+    const mMeta = await S().ensureSheet('MindMaps', MINDMAP_HEADERS);
+    const rows = await S().getSheetValues(mMeta.title);
+    const out = [];
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r[0]) continue;
+      let mapData = null;
+      try {
+        mapData = JSON.parse(String(r[3] || 'null'));
+      } catch (_e) {}
+      if (!mapData || typeof mapData !== 'object') continue;
+      out.push({
+        id: String(r[0]).trim(),
+        title: String(r[1] || mapData.title || 'MindMap').trim(),
+        layout: String(r[2] || 'radial').trim() === 'tree' ? 'tree' : 'radial',
+        mapData,
+        sourceNote: String(r[4] || '').trim(),
+        updatedAt: String(r[5] || '').trim()
+      });
+    }
+    return out;
+  }
+
+  async function saveMindMap(item) {
+    const m = item && typeof item === 'object' ? item : {};
+    const mapData = m.mapData && typeof m.mapData === 'object' ? m.mapData : null;
+    if (!mapData) throw new Error('Dữ liệu MindMap không hợp lệ.');
+    const title = String(m.title || mapData.title || '').trim() || 'MindMap chưa đặt tên';
+    const id = String(m.id || '').trim() || `MM-${Date.now()}`;
+    const layout = String(m.layout || 'radial').trim() === 'tree' ? 'tree' : 'radial';
+    const sourceNote = String(m.sourceNote || '').trim();
+    const updatedAt = new Date().toISOString();
+    const rowVals = [id, title, layout, JSON.stringify({ ...mapData, title }), sourceNote, updatedAt];
+
+    const mMeta = await S().ensureSheet('MindMaps', MINDMAP_HEADERS);
+    const rows = await S().getSheetValues(mMeta.title);
+    let foundRow = -1;
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0] || '').trim() === id) {
+        foundRow = i + 1;
+        break;
+      }
+    }
+    if (foundRow > 0) {
+      await S().updateSheetRowRange(mMeta.title, foundRow, 1, rowVals);
+    } else {
+      await S().appendSheetRow(mMeta.title, rowVals);
+    }
+    return await getMindMaps();
+  }
+
+  async function deleteMindMap(id) {
+    const target = String(id || '').trim();
+    if (!target) return await getMindMaps();
+    const mMeta = await S().ensureSheet('MindMaps', MINDMAP_HEADERS);
+    const rows = await S().getSheetValues(mMeta.title);
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0] || '').trim() === target) {
+        await S().deleteSheetRow(mMeta.sheetId, i + 1);
+        break;
+      }
+    }
+    return await getMindMaps();
+  }
+
   global.DocTrackWebBackend = {
     DOC_HEADERS,
     extractDriveFileId,
@@ -1116,6 +1184,9 @@
     adjustDocumentCopies,
     getWorkflowTemplates,
     saveWorkflowTemplate,
-    deleteWorkflowTemplate
+    deleteWorkflowTemplate,
+    getMindMaps,
+    saveMindMap,
+    deleteMindMap
   };
 })(window);

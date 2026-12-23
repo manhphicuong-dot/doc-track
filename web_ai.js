@@ -105,7 +105,7 @@
     const prompt = [
       'Bạn là chuyên gia văn thư & hợp đồng doanh nghiệp.',
       `Hãy đọc kỹ tài liệu đính kèm${fileName ? ` (Tên file: "${fileName}")` : ''} và trả về JSON chuẩn với các trường:`,
-      'loaiCongVan, soCongVan, tenCongVan, noiDungCongVan, tomTatChiTiet, coQuanBanHanh, ngayBanHanh (yyyy-mm-dd), capBaoMat, tinhTrangChuKy, giaTriTaiChinh, dieuKhoanThanhToan, thoiHanVaTienDo, cacMocThoiGianVaSuKien, bangHangMucKhoiLuongDonGia, noiDungSuaDoiBoSung, maSKUHopDongLienQuan, soHopDongLienQuan, lyDoLienQuan.',
+      'loaiCongVan, soCongVan, tenCongVan, noiDungCongVan, tomTatChiTiet, coQuanBanHanh, ngayBanHanh (yyyy-mm-dd), capBaoMat, tinhTrangChuKy, giaTriTaiChinh, dieuKhoanThanhToan, thoiHanVaTienDo, cacMocThoiGianVaSuKien, bangHangMucKhoiLuongDonGia, noiDungSuaDoiBoSung, coCauVonVaCoDong (nếu là Điều lệ/ĐKKD), phanCapThamQuyenVaBieuQuyet (nếu là Điều lệ/Quy chế/Nghị quyết), quyDinhDinhMucVaChuongDieu (nếu là Quy chế tài chính/Định mức), bangChamCongVaTinhLuong (nếu là Bảng chấm công/Bảng lương), maSKUHopDongLienQuan, soHopDongLienQuan, lyDoLienQuan.',
       candidateSummary ? `\nDANH MỤC HỢP ĐỒNG CHÍNH HIỆN CÓ:\n${candidateSummary}` : '',
       '\nYÊU CẦU: Chỉ trả về 1 object JSON hợp lệ, không dùng ** trong nội dung văn bản.'
     ].join('\n');
@@ -440,6 +440,79 @@
     return { success: true, result: parsed };
   }
 
+  async function generateMindMapFromText(sourceText, title) {
+    const raw = String(sourceText || '').trim();
+    if (!raw) throw new Error('Không có nội dung để tạo sơ đồ tư duy.');
+    const hintTitle = String(title || '').trim();
+    const prompt = [
+      'Bạn là Chuyên gia Tư duy Sơ đồ (Mind Mapping Architect).',
+      'Hãy chuyển hóa nội dung dưới đây thành một sơ đồ tư duy (Mind Map) có cấu trúc phân nhánh logic, rõ ràng, giữ đầy đủ các số liệu, mốc thời gian, mã [SKU] và ý trọng tâm.',
+      hintTitle ? `TIÊU ĐỀ GỢI Ý: "${hintTitle}"` : '',
+      '',
+      'NỘI DUNG NGUỒN:',
+      raw.slice(0, 80000),
+      '',
+      'YÊU CẦU:',
+      '- Cấp 0 (root): Tiêu đề trung tâm ngắn gọn, viết hoa.',
+      '- Cấp 1 (children của root): 3 đến 7 nhánh trụ cột chính.',
+      '- Cấp 2-4: Mỗi nhánh chia 2-5 ý con cụ thể, thể hiện ĐẦY ĐỦ các số liệu, số tiền, tỷ lệ %, ngày tháng, mã [SKU].',
+      '- TUYỆT ĐỐI KHÔNG dùng trường "note" để giấu nội dung (luôn để "note": "").',
+      '- TUYỆT ĐỐI KHÔNG dùng emoji hay markdown ** trong text.',
+      '- Trả về DUY NHẤT 1 JSON object: { "title": "...", "root": { "text": "...", "note": "", "children": [...] } }'
+    ].filter(Boolean).join('\n');
+
+    const res = await callGemini({ contents: [{ role: 'user', parts: [{ text: prompt }] }] }, { temperature: 0.25, json: true });
+    if (!res.success) throw new Error((res.error && res.error.message) || 'Lỗi Gemini AI tạo sơ đồ tư duy.');
+
+    let aiData = null;
+    try {
+      aiData = JSON.parse(String(res.text || '').replace(/```json|```/gi, '').trim());
+    } catch (_e) {
+      throw new Error('AI trả về định dạng chưa chuẩn JSON.');
+    }
+    if (!aiData || !aiData.root) throw new Error('AI không trả về cấu trúc sơ đồ hợp lệ.');
+
+    const colorPalette = [
+      { bg: '#EFF6FF', text: '#1E40AF', border: '#3B82F6' },
+      { bg: '#ECFDF5', text: '#065F46', border: '#10B981' },
+      { bg: '#FFFBEB', text: '#92400E', border: '#F59E0B' },
+      { bg: '#FDF2F8', text: '#9D174D', border: '#EC4899' },
+      { bg: '#F5F3FF', text: '#5B21B6', border: '#8B5CF6' },
+      { bg: '#ECFEFF', text: '#155E75', border: '#06B6D4' }
+    ];
+    let nodeSeq = 0;
+    const assignStyles = (node, isRoot, branchIndex) => {
+      nodeSeq++;
+      node.id = isRoot ? 'root' : `node_${Date.now()}_${nodeSeq}`;
+      node.text = stripMarkdownFormatting(node.text || 'Ý chính');
+      const rawNote = stripMarkdownFormatting(node.note || '');
+      node.note = '';
+      node.connectionLabel = '';
+      node.hyperlink = '';
+      node.collapsed = false;
+      if (isRoot) {
+        node.style = { backgroundColor: '#2563EB', textColor: '#FFFFFF', borderColor: '#1D4ED8', borderWidth: 2, fontSize: 18, fontWeight: 'bold' };
+      } else if (branchIndex !== undefined) {
+        const theme = colorPalette[branchIndex % colorPalette.length];
+        node.style = { backgroundColor: theme.bg, textColor: theme.text, borderColor: theme.border, borderWidth: 1.5, fontSize: 14, fontWeight: '600' };
+      } else {
+        node.style = { backgroundColor: '#FFFFFF', textColor: '#1E293B', borderColor: '#CBD5E1', borderWidth: 1, fontSize: 13, fontWeight: 'normal' };
+      }
+      const rawChildren = Array.isArray(node.children) ? [...node.children] : [];
+      if (rawNote && !isRoot) rawChildren.unshift({ text: rawNote, note: '', children: [] });
+      node.children = rawChildren.map((ch, idx) => assignStyles(ch, false, isRoot ? idx : branchIndex));
+      return node;
+    };
+
+    const mapData = {
+      mapId: `map_${Date.now()}`,
+      title: aiData.title || hintTitle || 'Sơ đồ tư duy AI',
+      layout: 'radial',
+      root: assignStyles(aiData.root, true)
+    };
+    return { success: true, mapData };
+  }
+
   global.DocTrackWebAI = {
     extractDataWithAI,
     extractAndSaveSingleDocJson,
@@ -448,6 +521,7 @@
     askDossierWithAI,
     verifyDocumentSignatureBySku,
     appendDocumentSignatureNote,
-    analyzeWorkflowMissingDocs
+    analyzeWorkflowMissingDocs,
+    generateMindMapFromText
   };
 })(window);
