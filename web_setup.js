@@ -21,7 +21,7 @@
     });
 
     modal.innerHTML = `
-      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[92dvh] overflow-y-auto border border-slate-200 flex flex-col">
+      <div id="web-setup-card" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[92dvh] overflow-y-auto border border-slate-200 flex flex-col">
         <div class="px-5 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white flex items-center justify-between sticky top-0 z-10">
           <div class="flex items-center gap-2.5">
             <i class="fas fa-cloud text-lg"></i>
@@ -206,12 +206,42 @@
 
   window.openDesktopSetupModal = async function () {
     injectModal();
-    await refreshSetupUi();
     const modal = document.getElementById('web-setup-modal');
+    const card = document.getElementById('web-setup-card');
+    const closeBtn = document.getElementById('web-setup-close');
+    if (card && card.parentElement !== modal) {
+      modal.appendChild(card);
+      card.classList.remove('max-w-none', 'shadow-xs');
+      card.classList.add('shadow-2xl', 'max-w-lg', 'max-h-[92dvh]', 'overflow-y-auto');
+    }
+    if (closeBtn) closeBtn.style.display = 'flex';
+    await refreshSetupUi();
     modal.classList.remove('hidden');
     modal.classList.add('flex');
   };
   window.openVggCloudModal = window.openDesktopSetupModal;
+
+  window.mountVggCloudInline = async function (hostEl) {
+    if (!hostEl) return;
+    injectModal();
+    const modal = document.getElementById('web-setup-modal');
+    const card = document.getElementById('web-setup-card');
+    const closeBtn = document.getElementById('web-setup-close');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    if (card) {
+      card.classList.remove('shadow-2xl', 'max-w-lg', 'max-h-[92dvh]', 'overflow-y-auto');
+      card.classList.add('max-w-none', 'shadow-xs');
+      if (card.parentElement !== hostEl) {
+        hostEl.innerHTML = '';
+        hostEl.appendChild(card);
+      }
+    }
+    if (closeBtn) closeBtn.style.display = 'none';
+    await refreshSetupUi();
+  };
 
   function initWebSetup() {
     injectModal();

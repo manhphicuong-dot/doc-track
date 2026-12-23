@@ -207,6 +207,34 @@
       C().save({ unlockLicense: Object.assign({}, saved, { unlocked: false, status: check.code || 'EXPIRED' }) });
       return { unlocked: false, reason: check.code || 'EXPIRED', message: check.message };
     }
+
+    const cfg2 = C().load();
+    const hasSheet = Boolean(cfg2.spreadsheetId && String(cfg2.spreadsheetId).trim());
+    const signedIn = global.DocTrackWebAuth && global.DocTrackWebAuth.isSignedIn();
+    if (saved.pendingSheetSync && hasSheet && signedIn) {
+      try {
+        const meta = await S().ensureSheet(LICENSE_SECURITY_SHEET_NAME, LICENSE_SECURITY_HEADERS);
+        const rows = await S().getSheetValues(meta.title);
+        for (let i = 1; i < rows.length; i++) {
+          const rowId = String(rows[i][0] || '').trim();
+          const rowKey = String(rows[i][1] || '').trim().toUpperCase();
+          if ((rowKey && rowKey === check.licenseKey) || (rowId && rowId === check.userId)) {
+            C().save({ unlockLicense: Object.assign({}, saved, { unlocked: false, status: 'DUPLICATE_REVOKED', pendingSheetSync: false }) });
+            return { unlocked: false, reason: 'KEY_USED', message: 'License KEY hoặc User ID này đã được sử dụng trên thiết bị khác.' };
+          }
+        }
+        await S().appendSheetRow(meta.title, [
+          check.userId,
+          check.licenseKey,
+          saved.activatedAt || check.activatedAt,
+          check.expiryDisplay,
+          'ACTIVE',
+          'Kích hoạt mở khóa hệ thống V2 (Web Mobile - Đồng bộ sau)'
+        ]);
+        C().save({ unlockLicense: Object.assign({}, saved, { pendingSheetSync: false }) });
+      } catch (_e) {}
+    }
+
     return {
       unlocked: true,
       userId: saved.userId,
@@ -216,41 +244,78 @@
     };
   }
 
+  function loadWebSecurityRecords() {
+    try {
+      const raw = localStorage.getItem('doctrack_web_security_records_v1');
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_e) { return []; }
+  }
+
+  function saveWebSecurityRecord(rec) {
+    try {
+      const arr = loadWebSecurityRecords();
+      arr.push(rec);
+      localStorage.setItem('doctrack_web_security_records_v1', JSON.stringify(arr));
+    } catch (_e) {}
+  }
+
   async function unlockSystemWithLicense(userId, licenseKey) {
     const check = decodeAndVerifyLicenseKey(userId, licenseKey);
     if (!check.valid) {
       return { success: false, code: check.code, message: check.message };
     }
 
-    try {
-      const meta = await S().ensureSheet(LICENSE_SECURITY_SHEET_NAME, LICENSE_SECURITY_HEADERS);
-      const rows = await S().getSheetValues(meta.title);
-      for (let i = 1; i < rows.length; i++) {
-        const rowId = String(rows[i][0] || '').trim();
-        const rowKey = String(rows[i][1] || '').trim().toUpperCase();
-        if (rowKey && rowKey === check.licenseKey) {
-          return { success: false, code: 'KEY_USED', message: 'License KEY này đã được sử dụng trước đó. Vui lòng dùng KEY mới.' };
-        }
-        if (rowId && rowId === check.userId) {
-          return { success: false, code: 'ID_USED', message: 'User ID này đã được sử dụng trước đó. Mỗi ID chỉ được kích hoạt 1 lần duy nhất.' };
-        }
+    const localRecs = loadWebSecurityRecords();
+    for (const r of localRecs) {
+      if (String(r.licenseKey || '').trim().toUpperCase() === check.licenseKey) {
+        return { success: false, code: 'KEY_USED', message: 'License KEY này đã được sử dụng trước đó. Vui lòng dùng KEY mới.' };
       }
-
-      await S().appendSheetRow(meta.title, [
-        check.userId,
-        check.licenseKey,
-        check.activatedAt,
-        check.expiryDisplay,
-        'ACTIVE',
-        'Kích hoạt mở khóa hệ thống V2 (Web Mobile)'
-      ]);
-    } catch (sheetErr) {
-      return {
-        success: false,
-        code: 'SHEET_ERROR',
-        message: 'Không ghi được vào sheet BaoMat: ' + (sheetErr && sheetErr.message ? sheetErr.message : 'Vui lòng bấm nút CLOUD → Đăng Nhập Google trước khi kích hoạt.')
-      };
+      if (String(r.userId || '').trim() === check.userId) {
+        return { success: false, code: 'ID_USED', message: 'User ID này đã được sử dụng trước đó. Mỗi ID chỉ được kích hoạt 1 lần duy nhất.' };
+      }
     }
+
+    const cfg = C().load();
+    const hasSheet = Boolean(cfg.spreadsheetId && String(cfg.spreadsheetId).trim());
+    const signedIn = global.DocTrackWebAuth && global.DocTrackWebAuth.isSignedIn();
+    let pendingSheetSync = false;
+
+    if (hasSheet && signedIn) {
+      try {
+        const meta = await S().ensureSheet(LICENSE_SECURITY_SHEET_NAME, LICENSE_SECURITY_HEADERS);
+        const rows = await S().getSheetValues(meta.title);
+        for (let i = 1; i < rows.length; i++) {
+          const rowId = String(rows[i][0] || '').trim();
+          const rowKey = String(rows[i][1] || '').trim().toUpperCase();
+          if (rowKey && rowKey === check.licenseKey) {
+            return { success: false, code: 'KEY_USED', message: 'License KEY này đã được sử dụng trước đó. Vui lòng dùng KEY mới.' };
+          }
+          if (rowId && rowId === check.userId) {
+            return { success: false, code: 'ID_USED', message: 'User ID này đã được sử dụng trước đó. Mỗi ID chỉ được kích hoạt 1 lần duy nhất.' };
+          }
+        }
+
+        await S().appendSheetRow(meta.title, [
+          check.userId,
+          check.licenseKey,
+          check.activatedAt,
+          check.expiryDisplay,
+          'ACTIVE',
+          'Kích hoạt mở khóa hệ thống V2 (Web Mobile)'
+        ]);
+      } catch (sheetErr) {
+        return {
+          success: false,
+          code: 'SHEET_ERROR',
+          message: 'Không ghi được vào sheet BaoMat: ' + (sheetErr && sheetErr.message ? sheetErr.message : 'Lỗi kết nối Google Sheet.')
+        };
+      }
+    } else {
+      pendingSheetSync = true;
+    }
+
+    saveWebSecurityRecord({ userId: check.userId, licenseKey: check.licenseKey, activatedAt: check.activatedAt });
 
     C().save({
       unlockLicense: {
@@ -260,7 +325,8 @@
         activatedAt: check.activatedAt,
         expiryIso: check.expiryIso,
         expiryDisplay: check.expiryDisplay,
-        status: 'ACTIVE'
+        status: 'ACTIVE',
+        pendingSheetSync
       }
     });
 
