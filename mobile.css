@@ -12,7 +12,7 @@
     height: auto !important;
     min-height: 100dvh !important;
     overflow: visible !important;
-    padding: 8px 10px calc(76px + env(safe-area-inset-bottom)) 10px !important;
+    padding: 8px 10px calc(16px + env(safe-area-inset-bottom)) 10px !important;
   }
 
   #app > header {
@@ -30,9 +30,15 @@
     line-height: 1.25 !important;
   }
 
-  /* Hide desktop top tab bar on mobile; replaced by fixed bottom nav */
+  /* Keep top tab bar visible and horizontally swipeable on mobile */
   #app > header > nav {
-    display: none !important;
+    display: flex !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  #app > header > nav::-webkit-scrollbar {
+    display: none;
   }
 
   /* Un-trap nested scroll containers on mobile for smooth native page scroll */
