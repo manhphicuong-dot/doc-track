@@ -93,14 +93,16 @@
     cachedToken = data;
     try {
       localStorage.setItem(TOKEN_KEY, JSON.stringify(data));
+      localStorage.setItem('doctrack_web_was_signed_in', '1');
     } catch (_e) {}
   }
 
-  function clearToken() {
+  function clearToken(keepSignInFlag) {
     cachedToken = null;
     try {
       localStorage.removeItem(TOKEN_KEY);
       sessionStorage.removeItem(TOKEN_KEY);
+      if (!keepSignInFlag) localStorage.removeItem('doctrack_web_was_signed_in');
     } catch (_e) {}
   }
 
@@ -170,21 +172,42 @@
     });
   }
 
+  let silentRefreshPromise = null;
+
+  async function trySilentRefresh() {
+    if (silentRefreshPromise) return silentRefreshPromise;
+    silentRefreshPromise = requestToken('').finally(() => {
+      silentRefreshPromise = null;
+    });
+    return silentRefreshPromise;
+  }
+
   async function ensureToken() {
     if (isSignedIn()) return cachedToken.access_token;
+    let wasSignedIn = false;
+    try { wasSignedIn = localStorage.getItem('doctrack_web_was_signed_in') === '1'; } catch (_e) {}
+    if (wasSignedIn) {
+      try {
+        return await trySilentRefresh();
+      } catch (_e) {}
+    }
     throw new Error('Phiên đăng nhập Google chưa kích hoạt hoặc đã hết hạn. Vui lòng bấm "Đăng Nhập Google" trong Cài Đặt Kết Nối.');
   }
 
   async function refreshToken() {
-    clearToken();
-    throw new Error('Phiên đăng nhập Google đã hết hạn. Vui lòng bấm nút CLOUD → Đăng Nhập Google để kết nối lại rồi thử lại.');
+    clearToken(true);
+    try {
+      return await trySilentRefresh();
+    } catch (_e) {
+      throw new Error('Phiên đăng nhập Google đã hết hạn. Vui lòng bấm nút CLOUD → Đăng Nhập Google để kết nối lại rồi thử lại.');
+    }
   }
 
   global.DocTrackWebAuth = {
     isSignedIn,
     ensureToken,
     refreshToken,
-    login: () => requestToken('consent'),
+    login: () => requestToken(''),
     logout: () => {
       const tok = cachedToken && cachedToken.access_token;
       clearToken();
